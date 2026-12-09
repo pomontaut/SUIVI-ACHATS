@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { makeResource } from "../api";
 import { EditableTable, type ColumnDef } from "../components/EditableTable";
 import { StatTile } from "../components/StatTile";
+import { ContratsFournisseursTable } from "../components/ContratsFournisseursTable";
+import { EvaluationsFournisseurs, useEvaluationsFournisseurs } from "../components/EvaluationsFournisseurs";
 import { Card, EmptyLine, chf } from "../components/dashboardUi";
 import { useResource } from "../hooks/useResource";
 import { kpis } from "../lib/dashboard";
@@ -18,7 +20,8 @@ type PerimetreId = "achats" | "bat-ge" | "gc";
 
 const PERIMETRES: { id: PerimetreId; label: string; entite: string; match: (ent: string | null) => boolean }[] = [
   { id: "achats", label: "Revue Achats", entite: "ACHATS", match: () => true },
-  { id: "bat-ge", label: "Revue BAT GE", entite: "BAT GE", match: (ent) => norm(ent) === "BAT GE" },
+  // BAT GE inclut la Transformation Rénovation GE (comme dans le Dashboard Achat).
+  { id: "bat-ge", label: "Revue BAT GE + Transfo Réno", entite: "BAT GE", match: (ent) => norm(ent) === "BAT GE" || norm(ent).includes("TRANSFO") },
   { id: "gc", label: "Revue GC", entite: "GC", match: (ent) => norm(ent) === "GC" },
 ];
 
@@ -229,6 +232,7 @@ export function RevueMensuellePage() {
       {/* 2. Consultations et adjudications */}
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-indigo-700">2. Consultations et adjudications en cours</h3>
+        {perimetre.id === "bat-ge" && <ContratsEtEvaluationsBatGe />}
         <Card title={`Consultations en cours (${data.consultations.length})`} subtitle="Sujets non clôturés, pas encore adjugés (à date)">
           <OperationsTable rows={data.consultations} mode="consultation" />
         </Card>
@@ -349,5 +353,19 @@ function OperationsTable({ rows, mode }: { rows: Operation[]; mode: "consultatio
         </tbody>
       </table>
     </div>
+  );
+}
+
+function ContratsEtEvaluationsBatGe() {
+  const evaluations = useEvaluationsFournisseurs();
+  return (
+    <>
+      <ContratsFournisseursTable
+        entite="BAT GE"
+        titre="Suivi des contrats fournisseurs — BAT GE et Transformation Rénovation GE"
+        noteDe={evaluations.chargement ? undefined : evaluations.noteDe}
+      />
+      <EvaluationsFournisseurs data={evaluations} />
+    </>
   );
 }

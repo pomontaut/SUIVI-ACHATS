@@ -251,3 +251,18 @@ export interface RevuePoint extends Base {
   echeance: string | null;
   montant: string | null;
 }
+
+export interface SeanceLancement extends Base {
+  champs: string;
+}
+
+export interface SeanceLot extends Base {
+  seanceId: string | null;
+  chantier: string | null;
+  interlocuteur: string | null;
+  lot: string | null;
+  acheteur: string | null;
+  dateLivraison: string | null;
+  quantite: string | null;
+  remarques: string | null;
+}

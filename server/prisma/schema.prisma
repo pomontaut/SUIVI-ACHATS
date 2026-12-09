@@ -330,3 +330,53 @@ model RevuePoint {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// Suivi des contrats fournisseurs par chantier (revue mensuelle, section 2).
+// Les colonnes (familles d'achat) sont libres : l'utilisateur peut en
+// ajouter, renommer ou supprimer, d'où une table de colonnes et des valeurs
+// stockées en JSON (clé = id de colonne) sur chaque ligne.
+model ContratColonne {
+  id        String   @id @default(cuid())
+  entite    String
+  label     String
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContratLigne {
+  id               String   @id @default(cuid())
+  entite           String
+  chantier         String?
+  statutProjet     String?  @default("En cours") // En cours / Clôturé
+  statutEvaluation String? // renseigné quand le projet est clôturé
+  valeurs          String   @default("{}") // JSON { [colonneId]: texte }
+  ordre            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// Séance de lancement achat (fiche du « suivi HA », lignes 1 à 26) : les
+// champs de la fiche sont stockés en JSON (clé = identifiant du champ).
+model SeanceLancement {
+  id        String   @id @default(cuid())
+  champs    String   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Détail des lots à suivre d'une séance de lancement (modèle « Lancement
+// achats » : chantier, interlocuteur, lot, acheteur, livraison, quantité).
+model SeanceLot {
+  id            String   @id @default(cuid())
+  seanceId      String?
+  chantier      String?
+  interlocuteur String?
+  lot           String?
+  acheteur      String?
+  dateLivraison String?
+  quantite      String?
+  remarques     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

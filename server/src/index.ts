@@ -19,6 +19,8 @@ import { syncAppelsOffresFromOperations } from "./lib/syncAppelsOffres.js";
 import { syncSuiviAdministratifFromOperations } from "./lib/syncSuiviAdministratif.js";
 import { normalizeCommentOpts } from "./lib/normalizeCommentOpts.js";
 import { uploadsDir } from "./lib/uploads.js";
+import { contratsRouter, seedContrats } from "./routes/contrats.js";
+import { evaluationsRouter } from "./routes/evaluations.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -31,6 +33,10 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/operations", crudRouter(prisma.operation));
 app.use("/api/cahier-des-charges", crudRouter(prisma.cahierDesCharges));
 app.use("/api/revue-points", crudRouter(prisma.revuePoint));
+app.use("/api/contrats", contratsRouter);
+app.use("/api/seances-lancement", crudRouter(prisma.seanceLancement));
+app.use("/api/seance-lots", crudRouter(prisma.seanceLot));
+app.use("/api/evaluations-fournisseurs", evaluationsRouter);
 app.use("/api/transverses", crudRouter(prisma.transverse));
 app.use("/api/todos", crudRouter(prisma.todo));
 app.use("/api/non-conformites", crudRouter(prisma.nonConformite));
@@ -69,6 +75,7 @@ app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
 
 const port = process.env.PORT ? Number(process.env.PORT) : 3001;
 await normalizeCommentOpts();
+await seedContrats();
 app.listen(port, () => {
   console.log(`Suivi Achats API démarrée sur le port ${port}`);
 });
