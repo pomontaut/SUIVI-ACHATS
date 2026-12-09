@@ -12,9 +12,11 @@ import { AppelsOffresPage } from "./pages/AppelsOffresPage";
 import { SuiviAdministratifPage } from "./pages/SuiviAdministratifPage";
 import { CahierDesChargesPage } from "./pages/CahierDesChargesPage";
 import { DiagnosticPage } from "./pages/DiagnosticPage";
+import { RevueMensuellePage } from "./pages/RevueMensuellePage";
 
 const TABS = [
   { id: "kpi-dashboard", label: "Tableau de bord – KPI" },
+  { id: "revue", label: "Revue mensuelle" },
   { id: "operations", label: "Opérationnel" },
   { id: "transverse", label: "Transverse" },
   { id: "todo", label: "To-do" },
@@ -65,6 +67,7 @@ export default function App() {
         ) : (
           <OptionsContext.Provider value={options}>
             {tab === "kpi-dashboard" && <KpiDashboardPage />}
+            {tab === "revue" && <RevueMensuellePage />}
             {tab === "operations" && <OperationsPage />}
             {tab === "transverse" && <TransversePage />}
             {tab === "todo" && <TodoPage />}
