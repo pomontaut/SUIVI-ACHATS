@@ -355,3 +355,28 @@ model ContratLigne {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
+
+// Séance de lancement achat (fiche du « suivi HA », lignes 1 à 26) : les
+// champs de la fiche sont stockés en JSON (clé = identifiant du champ).
+model SeanceLancement {
+  id        String   @id @default(cuid())
+  champs    String   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Détail des lots à suivre d'une séance de lancement (modèle « Lancement
+// achats » : chantier, interlocuteur, lot, acheteur, livraison, quantité).
+model SeanceLot {
+  id            String   @id @default(cuid())
+  seanceId      String?
+  chantier      String?
+  interlocuteur String?
+  lot           String?
+  acheteur      String?
+  dateLivraison String?
+  quantite      String?
+  remarques     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

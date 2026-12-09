@@ -34,6 +34,8 @@ app.use("/api/operations", crudRouter(prisma.operation));
 app.use("/api/cahier-des-charges", crudRouter(prisma.cahierDesCharges));
 app.use("/api/revue-points", crudRouter(prisma.revuePoint));
 app.use("/api/contrats", contratsRouter);
+app.use("/api/seances-lancement", crudRouter(prisma.seanceLancement));
+app.use("/api/seance-lots", crudRouter(prisma.seanceLot));
 app.use("/api/evaluations-fournisseurs", evaluationsRouter);
 app.use("/api/transverses", crudRouter(prisma.transverse));
 app.use("/api/todos", crudRouter(prisma.todo));
