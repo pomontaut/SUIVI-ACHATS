@@ -17,9 +17,9 @@ import { SeanceLancementPage } from "./pages/SeanceLancementPage";
 
 const TABS = [
   { id: "kpi-dashboard", label: "Tableau de bord – KPI" },
+  { id: "operations", label: "Opérationnel" },
   { id: "revue", label: "Revue mensuelle" },
   { id: "seance", label: "Séance de lancement achat" },
-  { id: "operations", label: "Opérationnel" },
   { id: "transverse", label: "Transverse" },
   { id: "todo", label: "To-do" },
   { id: "nc", label: "Non-conformités" },
