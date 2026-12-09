@@ -19,6 +19,7 @@ export const E = {
   validation: "Validation choix fournisseur",
   pvTechnique: "Rédaction PV technique",
   commande: "Commande",
+  majSuiviEg: "Mise à jour du suivi des sujets EG",
   classement: "Classement de la commande M-Files",
   confirmation: "Confirmation de commande",
   livraison: "Livraison",
@@ -60,7 +61,7 @@ export const CIRCUITS: Circuit[] = [
   {
     id: "exploitation-eg",
     label: "Exploitation EG",
-    etapes: [E.besoin, E.miseEnLigne, E.lancementAo, E.tco, E.preAdjudication, E.validation, E.pvTechnique, E.commande, E.classement, E.confirmation, E.livraison],
+    etapes: [E.besoin, E.miseEnLigne, E.lancementAo, E.tco, E.preAdjudication, E.validation, E.pvTechnique, E.commande, E.majSuiviEg, E.classement, E.confirmation, E.livraison],
     anciennes: ANCIENNES_EXPLOITATION,
   },
   {

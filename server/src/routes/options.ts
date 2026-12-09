@@ -11,6 +11,7 @@ const OPTIONS = {
     ...seedData.ETAPES,
     "Envoi du besoin et contrôle", "Mise en ligne des contacts soumissionnaires", "Lancement AO", "TCO",
     "Séance de pré-adjudication", "Validation choix fournisseur", "Rédaction PV technique", "Commande",
+    "Mise à jour du suivi des sujets EG",
     "Classement de la commande M-Files", "Livraison", "Lancement de la demande de prix",
     "Grille de suivi achat", "Grille de suivi chantier", "Relance", "Vérification réception des offres",
   ])],
