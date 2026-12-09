@@ -43,6 +43,7 @@ model Operation {
   statutAo            String?
   prio                String?  @default("P2")
   vuDate              String?  // date (YYYY-MM-DD) du dernier "vu" ; case cochée seulement si === aujourd'hui
+  relanceNotifLe      String?  // date (YYYY-MM-DD) du dernier e-mail de relance envoyé (soumissions)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }
@@ -376,7 +377,9 @@ model SeanceLot {
   acheteur      String?
   dateLivraison String?
   quantite      String?
+  budget        String?
   remarques     String?
+  suivi         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }

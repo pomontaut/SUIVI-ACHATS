@@ -35,6 +35,7 @@ export interface Operation extends Base {
   statutAo: string | null;
   prio: string | null;
   vuDate: string | null;
+  relanceNotifLe?: string | null;
 }
 
 export interface Transverse extends Base {
@@ -264,5 +265,7 @@ export interface SeanceLot extends Base {
   acheteur: string | null;
   dateLivraison: string | null;
   quantite: string | null;
+  budget: string | null;
   remarques: string | null;
+  suivi: string | null;
 }
