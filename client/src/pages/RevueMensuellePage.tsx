@@ -27,7 +27,7 @@ const PERIMETRES: { id: PerimetreId; label: string; entite: string; match: (ent:
 
 // Étapes à partir desquelles le fournisseur est choisi : le sujet n'est
 // plus une consultation en cours mais une commande en préparation.
-const ETAPES_APRES_ADJUDICATION = ["rédaction commande", "classement commande", "confirmation de commande", "sujets transverses"];
+const ETAPES_APRES_ADJUDICATION = ["rédaction commande", "classement", "confirmation de commande", "sujets transverses", "rédaction pv technique", "livraison"];
 
 const STATUTS_FAITS = ["Bonne nouvelle", "Point d'attention", "Décision attendue"];
 const STATUTS_CONTRATS = ["Actif", "À renouveler", "En négociation", "Nouveau", "À résilier"];
@@ -67,7 +67,7 @@ function dansLeMois(date: string | null | undefined, mois: string): boolean {
 
 function isAdjuge(o: Operation): boolean {
   const e = (o.etape ?? "").toLowerCase();
-  return Boolean(o.dateCmd?.trim()) || ETAPES_APRES_ADJUDICATION.some((x) => e.includes(x));
+  return Boolean(o.dateCmd?.trim()) || e === "commande" || ETAPES_APRES_ADJUDICATION.some((x) => e.includes(x));
 }
 
 function isContratCadre(o: Operation): boolean {

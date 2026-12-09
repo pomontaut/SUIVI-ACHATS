@@ -9,6 +9,7 @@ import { useResource } from "../hooks/useResource";
 import { useOptions } from "../hooks/useOptions";
 import { isAtt, isClos } from "../lib/etape";
 import { isAutoPrioType, operationNeedsWarning, operationPrio, prioRank } from "../lib/priority";
+import { ALERTE_ROW_CLASS, alerteOperation, champsManquants, circuitDe, etapeCourante, etapePrecedente, etapeSuivante, type Circuit } from "../lib/workflow";
 import type { Operation } from "../types";
 
 const PRIO_ROW_BORDER: Record<string, string> = {
@@ -121,7 +122,10 @@ export function OperationsPage() {
       type: "select",
       options: opts.ETAPES,
       width: "170px",
-      render: (o) => (
+      render: (o) => {
+        const circuit = circuitDe(o);
+        if (circuit && !isClos(o.etape)) return <EtapeCircuit o={o} circuit={circuit} onChange={(etape) => update(o.id, { etape })} />;
+        return (
         <select
           className={`input ${ETAPE_COLOR[o.etape ?? ""] ?? ""}`}
           value={o.etape ?? ""}
@@ -134,8 +138,12 @@ export function OperationsPage() {
             </option>
           ))}
         </select>
-      ),
-      filterValue: (o) => o.etape ?? "",
+        );
+      },
+      filterValue: (o) => {
+        const circuit = circuitDe(o);
+        return circuit && !isClos(o.etape) ? etapeCourante(o, circuit).nom : (o.etape ?? "");
+      },
     },
     {
       key: "consult",
@@ -258,6 +266,7 @@ export function OperationsPage() {
   // qui peut se combiner à n'importe quel filtre rapide.
   const withHide = (pred: (o: Operation) => boolean) => (o: Operation) => (!hideClosed || !isClos(o.etape)) && pred(o);
   const quickFilters: QuickFilter<Operation>[] = [
+    { label: "Alertes", predicate: withHide((o) => alerteOperation(o) !== null) },
     { label: "Urgent (P0/P1)", predicate: withHide((o) => prioRank(operationPrio(o)) <= 1 && !isClos(o.etape)) },
     { label: "Actif", predicate: withHide((o) => !isClos(o.etape)) },
     { label: "Clôturé", predicate: withHide((o) => isClos(o.etape)) },
@@ -273,6 +282,7 @@ export function OperationsPage() {
   return (
     <div>
       <h2 className="text-lg font-semibold mb-3">Suivi opérationnel des achats ({rows.length})</h2>
+      <AlertesPanel rows={rows} />
       <EditableTable
         columns={columns}
         rows={rows}
@@ -283,8 +293,94 @@ export function OperationsPage() {
         quickFilters={quickFilters}
         defaultQuickFilter="Actif"
         extraToggle={{ label: "Masquer clôturés", active: hideClosed, onToggle: () => setHideClosed((h) => !h) }}
-        rowClassName={(o) => (isClos(o.etape) ? "" : (PRIO_ROW_BORDER[operationPrio(o)] ?? ""))}
+        rowClassName={(o) => {
+          if (isClos(o.etape)) return "";
+          const alerte = alerteOperation(o);
+          return `${PRIO_ROW_BORDER[operationPrio(o)] ?? ""} ${alerte ? ALERTE_ROW_CLASS[alerte.niveau] : ""}`;
+        }}
       />
+    </div>
+  );
+}
+
+/** Étape d'un sujet suivi par un circuit : l'étape n'est plus choisie dans
+ * une liste, elle avance avec le bouton « Valider » (bloqué tant que les
+ * champs obligatoires de l'étape ne sont pas remplis). */
+function EtapeCircuit({ o, circuit, onChange }: { o: Operation; circuit: Circuit; onChange: (etape: string) => void }) {
+  const { index, nom } = etapeCourante(o, circuit);
+  const manque = champsManquants(o, circuit);
+  const suivante = etapeSuivante(o, circuit);
+  const precedente = etapePrecedente(o, circuit);
+  const bloque = manque.length > 0;
+  return (
+    <div className="flex flex-col gap-1 min-w-[160px]">
+      <span className="text-[11px] font-medium text-slate-700" title={circuit.label}>
+        <span className="text-slate-400">{index + 1}/{circuit.etapes.length}</span> {nom}
+      </span>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          disabled={bloque}
+          onClick={() => onChange(suivante)}
+          title={bloque ? `À compléter avant de valider : ${manque.join(", ")}` : `Passer à : ${suivante}`}
+          className={`text-[11px] px-2 py-0.5 rounded font-medium ${
+            bloque ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-emerald-600 text-white hover:bg-emerald-700"
+          }`}
+        >
+          Valider ✓
+        </button>
+        {precedente && (
+          <button
+            type="button"
+            className="text-[11px] text-slate-400 hover:text-slate-700"
+            title={`Revenir à : ${precedente}`}
+            onClick={() => window.confirm(`Revenir à l'étape « ${precedente} » ?`) && onChange(precedente)}
+          >
+            ↩
+          </button>
+        )}
+      </div>
+      {bloque && <span className="text-[10px] text-red-700 leading-tight">Manque : {manque.join(", ")}</span>}
+    </div>
+  );
+}
+
+/** Notifications : sujets surlignés en rouge (non conformes, confirmation
+ * de commande en retard, soumission échue) ou en jaune (livraison à
+ * valider, fournisseurs à relancer). */
+function AlertesPanel({ rows }: { rows: Operation[] }) {
+  const [ouvert, setOuvert] = useState(false);
+  const alertes = rows
+    .map((o) => ({ o, a: alerteOperation(o) }))
+    .filter((x): x is { o: Operation; a: NonNullable<ReturnType<typeof alerteOperation>> } => x.a !== null)
+    .sort((x, y) => (x.a.niveau === y.a.niveau ? 0 : x.a.niveau === "rouge" ? -1 : 1));
+  if (alertes.length === 0) return null;
+  const rouges = alertes.filter((x) => x.a.niveau === "rouge").length;
+  const jaunes = alertes.length - rouges;
+  return (
+    <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+      <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOuvert((v) => !v)}>
+        <span className="text-sm font-semibold text-slate-800">
+          🔔 {alertes.length} notification(s) :{" "}
+          {rouges > 0 && <span className="text-red-700">{rouges} en rouge</span>}
+          {rouges > 0 && jaunes > 0 && " · "}
+          {jaunes > 0 && <span className="text-yellow-700">{jaunes} en jaune</span>}
+        </span>
+        <span className="text-xs text-slate-500">{ouvert ? "Masquer" : "Voir le détail"} (filtre rapide « Alertes »)</span>
+      </button>
+      {ouvert && (
+        <ul className="mt-2 space-y-1 text-xs">
+          {alertes.map(({ o, a }) => (
+            <li key={o.id} className="flex gap-2">
+              <span className={`mt-1 inline-block h-2 w-2 shrink-0 rounded-full ${a.niveau === "rouge" ? "bg-red-500" : "bg-yellow-400"}`} />
+              <span>
+                <b>{[o.ent, o.chant, o.nom].filter(Boolean).join(" · ") || "Sans chantier"}</b>
+                {o.prec && <span className="text-slate-500"> — {o.prec}</span>} : {a.message}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

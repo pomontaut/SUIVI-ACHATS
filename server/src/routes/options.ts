@@ -6,7 +6,14 @@ import seedData from "../../prisma/seed-data.json" with { type: "json" };
 // donc pas besoin d'une table en base pour ça.
 const OPTIONS = {
   FOURNITURES: seedData.FOURNITURES,
-  ETAPES: seedData.ETAPES,
+  // Étapes d'origine + étapes des circuits de validation (cf. client/src/lib/workflow.ts).
+  ETAPES: [...new Set([
+    ...seedData.ETAPES,
+    "Envoi du besoin et contrôle", "Mise en ligne des contacts soumissionnaires", "Lancement AO", "TCO",
+    "Séance de pré-adjudication", "Validation choix fournisseur", "Rédaction PV technique", "Commande",
+    "Classement de la commande M-Files", "Livraison", "Lancement de la demande de prix",
+    "Grille de suivi achat", "Grille de suivi chantier", "Relance", "Vérification réception des offres",
+  ])],
   ACTIONS_TR: seedData.ACTIONS_TR,
   ENTITES: seedData.ENTITES,
   TYPES_OP: seedData.TYPES_OP,
