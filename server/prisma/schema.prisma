@@ -311,3 +311,22 @@ model Chantier {
   manuel    Boolean  @default(false)
   createdAt DateTime @default(now())
 }
+
+// Points saisis à la main dans la revue mensuelle avec les directeurs
+// d'entité (faits marquants, contrats cadres / eShop, marché, IA). Les
+// indicateurs chiffrés de la revue sont, eux, calculés à partir des
+// opérations : seuls les commentaires et sujets libres sont stockés ici.
+model RevuePoint {
+  id          String   @id @default(cuid())
+  mois        String? // AAAA-MM
+  entite      String? // ACHATS / BAT GE / GC
+  section     String? // synthese / contrats / marche / ia
+  sujet       String?
+  detail      String?
+  statut      String?
+  responsable String?
+  echeance    String?
+  montant     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

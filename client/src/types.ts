@@ -239,3 +239,15 @@ export interface Options {
   };
   TRANCHES: { lbl: string; min: number; max: number | null; col: string }[];
 }
+
+export interface RevuePoint extends Base {
+  mois: string | null;
+  entite: string | null;
+  section: string | null;
+  sujet: string | null;
+  detail: string | null;
+  statut: string | null;
+  responsable: string | null;
+  echeance: string | null;
+  montant: string | null;
+}
