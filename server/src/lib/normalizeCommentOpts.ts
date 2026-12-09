@@ -16,4 +16,9 @@ export async function normalizeCommentOpts(): Promise<void> {
     await prisma.operation.updateMany({ where: { typeActionAchat: oldValue }, data: { typeActionAchat: newValue } });
     await prisma.operation.updateMany({ where: { comment: oldValue }, data: { comment: newValue } });
   }
+  // Un sujet « Besoin annulé » est clôturé (rattrapage des sujets existants ;
+  // les nouveaux sont clôturés directement par l'Opérationnel).
+  const pasClos = { OR: [{ etape: null }, { NOT: { etape: { contains: "turé" } } }] };
+  await prisma.operation.updateMany({ where: { comment: "Besoin annulé", ...pasClos }, data: { etape: "Sujet clôturé" } });
+  await prisma.operation.updateMany({ where: { typeActionAchat: "Besoin annulé", ...pasClos }, data: { etape: "Sujet clôturé" } });
 }

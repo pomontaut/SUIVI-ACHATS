@@ -9,8 +9,10 @@ import { useResource } from "../hooks/useResource";
 import { useOptions } from "../hooks/useOptions";
 import { isAtt, isClos } from "../lib/etape";
 import { isAutoPrioType, operationNeedsWarning, operationPrio, prioRank } from "../lib/priority";
-import { ALERTE_ROW_CLASS, alerteOperation, champsManquants, circuitDe, etapeCourante, etapePrecedente, etapeSuivante, type Circuit } from "../lib/workflow";
+import { ALERTE_ROW_CLASS, ETAPE_CLOTURE, alerteOperation, champsManquants, circuitDe, etapeCourante, etapePrecedente, etapeSuivante, type Circuit } from "../lib/workflow";
 import type { Operation } from "../types";
+
+const BESOIN_ANNULE = "Besoin annulé";
 
 const PRIO_ROW_BORDER: Record<string, string> = {
   P0: "border-l-4 !border-l-red-400",
@@ -277,6 +279,12 @@ export function OperationsPage() {
     { label: "EG", predicate: withHide((o) => (o.ent ?? "").toUpperCase() === "EG") },
   ];
 
+  // « Besoin annulé » (Commentaire ou Type action achat) clôture le sujet.
+  const updateOp = (id: string, patch: Partial<Operation>) => {
+    if (patch.comment === BESOIN_ANNULE || patch.typeActionAchat === BESOIN_ANNULE) patch = { ...patch, etape: ETAPE_CLOTURE };
+    return update(id, patch);
+  };
+
   if (loading) return <p className="p-4 text-slate-500">Chargement…</p>;
 
   return (
@@ -286,7 +294,7 @@ export function OperationsPage() {
       <EditableTable
         columns={columns}
         rows={rows}
-        onUpdate={update}
+        onUpdate={updateOp}
         onDelete={remove}
         onAdd={add}
         searchFields={["nom", "dem", "chant", "fourn", "fournisseur", "prec"]}
