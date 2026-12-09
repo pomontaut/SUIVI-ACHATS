@@ -345,7 +345,7 @@ export function SeanceLancementPage() {
     try {
       const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
       const { champs: lus, lots: lotsLus, version } = lireSla(wb);
-      const nouvelle = { ...lus, version: String(version + 1) };
+      const nouvelle: Champs = { ...lus, version: String(version + 1) };
       if (!nouvelle.date) nouvelle.date = new Date().toISOString().slice(0, 10);
       const avant = new Set(seances.rows.map((s) => s.id));
       await seances.add({ champs: JSON.stringify(nouvelle) });
