@@ -330,3 +330,28 @@ model RevuePoint {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// Suivi des contrats fournisseurs par chantier (revue mensuelle, section 2).
+// Les colonnes (familles d'achat) sont libres : l'utilisateur peut en
+// ajouter, renommer ou supprimer, d'où une table de colonnes et des valeurs
+// stockées en JSON (clé = id de colonne) sur chaque ligne.
+model ContratColonne {
+  id        String   @id @default(cuid())
+  entite    String
+  label     String
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContratLigne {
+  id               String   @id @default(cuid())
+  entite           String
+  chantier         String?
+  statutProjet     String?  @default("En cours") // En cours / Clôturé
+  statutEvaluation String? // renseigné quand le projet est clôturé
+  valeurs          String   @default("{}") // JSON { [colonneId]: texte }
+  ordre            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

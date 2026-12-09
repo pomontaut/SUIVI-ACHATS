@@ -1,0 +1,141 @@
+{
+ "colonnes": [
+  "Aciers",
+  "Gravier",
+  "Ciment",
+  "BPE",
+  "Escaliers préfa",
+  "Piliers préfa",
+  "Prefa sur mesure",
+  "Consoles",
+  "Prédalles",
+  "Eléments d'abris",
+  "Bois",
+  "Schichtex",
+  "Commentaires"
+ ],
+ "lignes": [
+  {
+   "chantier": "La Suettaz II",
+   "valeurs": {
+    "Aciers": "BEWETEC",
+    "Gravier": "GESA",
+    "Ciment": "VIGIER",
+    "BPE": "JURA LEMAN BETON",
+    "Escaliers préfa": "LEVA",
+    "Piliers préfa": "ALPHA BETON",
+    "Consoles": "SCHÖCK",
+    "Schichtex": "DIETRICH ISOL"
+   }
+  },
+  {
+   "chantier": "Hôtel Fairmont",
+   "valeurs": {
+    "Aciers": "BEWETEC",
+    "Gravier": "--",
+    "Ciment": "--",
+    "BPE": "PRO BETON",
+    "Escaliers préfa": "CONSTANTIN",
+    "Piliers préfa": "--"
+   }
+  },
+  {
+   "chantier": "Les Rouettes",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "Gravier": "SOREVAL",
+    "Ciment": "VIGIER",
+    "BPE": "PRO BETON",
+    "Escaliers préfa": "CONSTANTIN",
+    "Piliers préfa": "SACAC",
+    "Consoles": "-",
+    "Prédalles": "KP1"
+   }
+  },
+  {
+   "chantier": "Clochettes",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "BPE": "SCBAG",
+    "Escaliers préfa": "LEVA",
+    "Bois": "SIMONIN"
+   }
+  },
+  {
+   "chantier": "LCU",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "Gravier": "GRAVIEX",
+    "Ciment": "VIGIER",
+    "BPE": "ALP BETON",
+    "Escaliers préfa": "LEVA",
+    "Piliers préfa": "SACAC",
+    "Consoles": "MAX FRANK",
+    "Schichtex": "KNAUF"
+   }
+  },
+  {
+   "chantier": "PAV",
+   "valeurs": {
+    "Aciers": "VEUTHEY",
+    "Gravier": "GESA(commande en suspens)",
+    "Ciment": "VIGIER",
+    "BPE": "PROBETON",
+    "Escaliers préfa": "LEVA",
+    "Piliers préfa": "SACAC",
+    "Eléments d'abris": "JB PROJECT",
+    "Schichtex": "En consultation (pour mars)"
+   }
+  },
+  {
+   "chantier": "Meynite II",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "Gravier": "-",
+    "Ciment": "-",
+    "BPE": "ALP BETON",
+    "Escaliers préfa": "LEVA",
+    "Piliers préfa": "SACAC",
+    "Consoles": "A faire",
+    "Prédalles": "-",
+    "Eléments d'abris": "A faire"
+   }
+  },
+  {
+   "chantier": "Corraterie",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "Gravier": "-",
+    "BPE": "PRO BETON",
+    "Escaliers préfa": "-"
+   }
+  },
+  {
+   "chantier": "Bellefontaine",
+   "valeurs": {
+    "Aciers": "FAVRE",
+    "BPE": "ALP BETON",
+    "Escaliers préfa": "-"
+   }
+  },
+  {
+   "chantier": "Quai des Bergues",
+   "valeurs": {
+    "Escaliers préfa": "LEVA",
+    "Prefa sur mesure": "MFP",
+    "Bois": "SIMONIN"
+   }
+  },
+  {
+   "chantier": "TriBeCa",
+   "valeurs": {
+    "Aciers": "BEWETEC",
+    "Gravier": "Bardograves",
+    "Ciment": "VIGIER",
+    "BPE": "PROBETON",
+    "Escaliers préfa": "bat ou hrs ????",
+    "Piliers préfa": "ALPHA BETON"
+   }
+  }
+ ]
+}
