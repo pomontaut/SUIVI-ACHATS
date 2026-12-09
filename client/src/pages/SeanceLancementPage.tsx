@@ -165,13 +165,15 @@ export function SeanceLancementPage() {
       Acheteur: l.acheteur ?? "",
       "Date livraison (estimative)": l.dateLivraison ?? "",
       Quantité: l.quantite ?? "",
+      "Budget (CHF)": l.budget ?? "",
       Remarques: l.remarques ?? "",
+      Suivi: l.suivi ?? "",
     }));
     const nom = [champs.numChantier, champs.nomChantier].filter(Boolean).join("_") || "vierge";
     exportSheetsToExcel(
       [
         { name: "Fiche chantier", rows: fiche },
-        { name: "Lancement achats", rows: detail.length ? detail : [{ Chantier: "", "Interlocuteur travaux": "", "Lots à suivre": "", Acheteur: "", "Date livraison (estimative)": "", Quantité: "", Remarques: "" }] },
+        { name: "Lancement achats", rows: detail.length ? detail : [{ Chantier: "", "Interlocuteur travaux": "", "Lots à suivre": "", Acheteur: "", "Date livraison (estimative)": "", Quantité: "", "Budget (CHF)": "", Remarques: "", Suivi: "" }] },
       ],
       `Seance_lancement_achat_${nom.replace(/[^\p{L}\p{N}_-]+/gu, "_")}`,
     );
@@ -184,7 +186,9 @@ export function SeanceLancementPage() {
     { key: "acheteur", label: "Acheteur", width: "90px", singleLine: true },
     { key: "dateLivraison", label: "Date livraison (estimative)", width: "160px" },
     { key: "quantite", label: "Quantité", width: "110px", singleLine: true },
-    { key: "remarques", label: "Remarques", width: "300px", noFilter: true },
+    { key: "budget", label: "Budget (CHF)", type: "num", width: "110px" },
+    { key: "remarques", label: "Remarques", width: "260px", noFilter: true },
+    { key: "suivi", label: "Suivi", width: "260px", noFilter: true },
   ];
 
   if (seances.loading || lots.loading) return <p className="p-4 text-slate-500">Chargement…</p>;

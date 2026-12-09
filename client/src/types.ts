@@ -265,5 +265,7 @@ export interface SeanceLot extends Base {
   acheteur: string | null;
   dateLivraison: string | null;
   quantite: string | null;
+  budget: string | null;
   remarques: string | null;
+  suivi: string | null;
 }
