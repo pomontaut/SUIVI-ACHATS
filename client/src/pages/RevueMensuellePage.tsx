@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { makeResource } from "../api";
 import { EditableTable, type ColumnDef } from "../components/EditableTable";
 import { StatTile } from "../components/StatTile";
@@ -9,6 +9,7 @@ import { useResource } from "../hooks/useResource";
 import { kpis } from "../lib/dashboard";
 import { formatFrDateDisplay, parseFrDate } from "../lib/dates";
 import { isClos } from "../lib/etape";
+import { telechargerPvPdf, type PvSection } from "../lib/pvPdf";
 import type { NonConformite, Operation, RevuePoint, Transverse } from "../types";
 
 // Revue mensuelle Achats avec les directeurs d'entité : une vue consolidée
@@ -41,11 +42,6 @@ function norm(v: string | null | undefined): string {
 function num(v: string | null | undefined): number {
   const n = parseFloat(String(v ?? ""));
   return Number.isNaN(n) ? 0 : n;
-}
-
-function moisCourant(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 function moisPrecedent(mois: string): string {
@@ -86,7 +82,8 @@ function fmtChf(v: string | null | undefined): string {
 
 export function RevueMensuellePage() {
   const [perimetreId, setPerimetreId] = useState<PerimetreId>("achats");
-  const [mois, setMois] = useState(moisCourant);
+  // La revue en cours porte sur janvier 2027.
+  const [mois, setMois] = useState("2027-01");
   const [operations, setOperations] = useState<Operation[]>([]);
   const [ncs, setNcs] = useState<NonConformite[]>([]);
   const [transverses, setTransverses] = useState<Transverse[]>([]);
@@ -174,6 +171,126 @@ export function RevueMensuellePage() {
     );
   }
 
+  // ----- Commentaires de séance (un par section) et validation du PV -----
+  const occupe = useRef(new Set<string>());
+  const pvRow = points.rows.find((p) => p.mois === mois && p.entite === perimetre.entite && p.section === "pv");
+  const pvValide = pvRow?.statut === "Validé";
+
+  function commentaireDe(cle: string): RevuePoint | undefined {
+    return points.rows.find((p) => p.mois === mois && p.entite === perimetre.entite && p.section === "commentaires" && p.sujet === cle);
+  }
+
+  async function sauverCommentaire(cle: string, texte: string) {
+    const existant = commentaireDe(cle);
+    if (existant) {
+      if ((existant.detail ?? "") !== texte) await points.update(existant.id, { detail: texte });
+      return;
+    }
+    if (!texte.trim()) return;
+    const k = `${mois}|${perimetre.entite}|${cle}`;
+    if (occupe.current.has(k)) return;
+    occupe.current.add(k);
+    try {
+      await points.add({ mois, entite: perimetre.entite, section: "commentaires", sujet: cle, detail: texte });
+    } finally {
+      occupe.current.delete(k);
+    }
+  }
+
+  function carteCommentaires(cle: string) {
+    return (
+      <Card title="Commentaires" subtitle={pvValide ? "PV validé : rouvrir le PV pour modifier" : "À remplir pendant la séance (enregistrement automatique)"}>
+        <CommentaireBox key={`${mois}|${perimetre.entite}|${cle}`} valeur={commentaireDe(cle)?.detail ?? ""} verrouille={pvValide} onSave={(t) => sauverCommentaire(cle, t)} />
+      </Card>
+    );
+  }
+
+  async function validerPv() {
+    if (!window.confirm(`Valider le PV de la revue « ${perimetre.label} » de ${libelleMois(mois)} ? Les commentaires seront verrouillés.`)) return;
+    const patch = { statut: "Validé", detail: new Date().toLocaleString("fr-CH") };
+    if (pvRow) await points.update(pvRow.id, patch);
+    else await points.add({ mois, entite: perimetre.entite, section: "pv", ...patch });
+  }
+
+  async function rouvrirPv() {
+    if (pvRow && window.confirm("Rouvrir le PV ? Il devra être validé à nouveau.")) await points.update(pvRow.id, { statut: "À valider", detail: null });
+  }
+
+  function lignePoint(p: RevuePoint, ordre: (keyof RevuePoint)[]): string {
+    return ordre
+      .map((k) => (p[k] ? (k === "montant" ? `CHF ${fmtChf(p[k] as string)}` : String(p[k])) : ""))
+      .filter(Boolean)
+      .join(" – ");
+  }
+
+  function telechargerPv() {
+    const pts = (section: string, ordre: (keyof RevuePoint)[]) => pointsDe(section).map((p) => lignePoint(p, ordre));
+    const ops = (rows: Operation[], mode: "consultation" | "commande") =>
+      rows.map((o) => [o.ent, [o.chant, o.nom].filter(Boolean).join(" "), o.fourn, o.prec, mode === "consultation" ? o.etape : o.fournisseur, o.montant ? `CHF ${fmtChf(o.montant)}` : ""].filter(Boolean).join(" – "));
+    const com = (cle: string) => commentaireDe(cle)?.detail ?? "";
+    const sections: PvSection[] = [
+      {
+        titre: "1. Synthèse du mois",
+        blocs: [
+          {
+            titre: "Indicateurs",
+            lignes: [
+              `Nouveaux besoins : ${data.nouveauxBesoins}`,
+              `Commandes passées : ${data.commandesMois.length}`,
+              `Montant commandé : CHF ${chf(data.montantMois)}`,
+              `Gains / pertes : ${data.gainMois >= 0 ? "+" : ""}CHF ${chf(data.gainMois)}`,
+              `Sujets en cours : ${data.enCours}`,
+              `Non-conformités ouvertes : ${data.ncMois}`,
+            ],
+          },
+          { titre: "Faits marquants", lignes: pts("synthese", ["statut", "sujet", "detail", "montant", "responsable"]) },
+          { titre: "Autres", lignes: pts("autres", ["sujet", "detail", "responsable"]) },
+        ],
+        commentaire: com("s1"),
+      },
+      {
+        titre: "2. Consultations et adjudications en cours",
+        blocs: [
+          { titre: `Consultations en cours (${data.consultations.length})`, lignes: ops(data.consultations, "consultation") },
+          { titre: `Adjudications du mois (${data.commandesMois.length})`, lignes: ops(data.commandesMois, "commande") },
+        ],
+        commentaire: com("s2"),
+      },
+      {
+        titre: "3. Contrats cadres et eShop",
+        blocs: [
+          {
+            titre: "Indicateurs",
+            lignes: [
+              `Commandes sur contrat cadre : ${data.cadreMois.length}`,
+              `Montant sur contrat cadre : CHF ${chf(data.montantCadre)}`,
+              `Part du montant commandé : ${data.partCadre === null ? "—" : `${data.partCadre} %`}`,
+            ],
+          },
+          { titre: "Contrats cadres et catalogues eShop", lignes: pts("contrats", ["sujet", "statut", "detail", "echeance", "montant", "responsable"]) },
+        ],
+        commentaire: com("s3"),
+      },
+      {
+        titre: "4. Marché",
+        blocs: [{ titre: "Tendances prix et disponibilité", lignes: pts("marche", ["sujet", "statut", "montant", "detail"]) }],
+        commentaire: com("s4"),
+      },
+      {
+        titre: "5. Autres – IA",
+        blocs: [
+          { titre: "Projets IT en cours", lignes: data.projetsIt.map((t) => [t.nom, t.action].filter(Boolean).join(" – ")) },
+          { titre: "Sujets IA et autres points", lignes: pts("ia", ["sujet", "detail", "statut", "responsable", "echeance"]) },
+        ],
+        commentaire: com("s5"),
+      },
+    ];
+    telechargerPvPdf(
+      { titre: perimetre.label, mois: libelleMois(mois), valideLe: pvRow?.detail ?? "—", sections },
+      `PV_${perimetre.entite.replace(/\s+/g, "_")}_${mois}`,
+    );
+  }
+
   if (chargement || points.loading) return <p className="p-4 text-slate-500">Chargement…</p>;
 
   return (
@@ -196,6 +313,17 @@ export function RevueMensuellePage() {
           Mois de la revue
           <input type="month" className="input w-40" value={mois} onChange={(e) => e.target.value && setMois(e.target.value)} />
         </label>
+        <div className="flex items-center gap-2">
+          {pvValide ? (
+            <>
+              <span className="text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-800">PV validé le {pvRow?.detail}</span>
+              <button className="rounded bg-indigo-600 text-white text-sm px-3 py-1.5 hover:bg-indigo-700" onClick={telechargerPv}>Télécharger le PV (PDF)</button>
+              <button className="text-xs text-slate-500 hover:underline" onClick={rouvrirPv}>Rouvrir</button>
+            </>
+          ) : (
+            <button className="rounded bg-indigo-600 text-white text-sm px-3 py-1.5 hover:bg-indigo-700" onClick={validerPv}>Valider le PV de la séance</button>
+          )}
+        </div>
       </div>
 
       <h2 className="text-lg font-semibold">
@@ -238,6 +366,7 @@ export function RevueMensuellePage() {
             "+ Ajouter un point",
           )}
         </Card>
+        {carteCommentaires("s1")}
       </section>
 
       {/* 2. Consultations et adjudications */}
@@ -250,6 +379,7 @@ export function RevueMensuellePage() {
         <Card title={`Adjudications du mois (${data.commandesMois.length})`} subtitle="Commandes passées dans le mois">
           <OperationsTable rows={data.commandesMois} mode="commande" />
         </Card>
+        {carteCommentaires("s2")}
       </section>
 
       {/* 3. Contrats cadres et eShop */}
@@ -275,6 +405,7 @@ export function RevueMensuellePage() {
             true,
           )}
         </Card>
+        {carteCommentaires("s3")}
       </section>
 
       {/* 4. Marché */}
@@ -293,6 +424,7 @@ export function RevueMensuellePage() {
             true,
           )}
         </Card>
+        {carteCommentaires("s4")}
       </section>
 
       {/* 5. Autres - IA */}
@@ -324,8 +456,23 @@ export function RevueMensuellePage() {
             true,
           )}
         </Card>
+        {carteCommentaires("s5")}
       </section>
     </div>
+  );
+}
+
+function CommentaireBox({ valeur, verrouille, onSave }: { valeur: string; verrouille: boolean; onSave: (t: string) => void }) {
+  const [texte, setTexte] = useState(valeur);
+  return (
+    <textarea
+      className="input w-full min-h-24"
+      placeholder="Commentaires de la séance…"
+      value={texte}
+      readOnly={verrouille}
+      onChange={(e) => setTexte(e.target.value)}
+      onBlur={() => !verrouille && onSave(texte)}
+    />
   );
 }
 

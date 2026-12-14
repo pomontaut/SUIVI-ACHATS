@@ -23,6 +23,7 @@ export function useResource<T extends { id: string }>(name: string, empty: Parti
   const add = useCallback(async (patch?: Partial<T>) => {
     const created = await resource.create(patch ? { ...empty, ...patch } : empty);
     setRows((prev) => [...prev, created]);
+    return created;
   }, [name]);
 
   const update = useCallback(async (id: string, patch: Partial<T>) => {
