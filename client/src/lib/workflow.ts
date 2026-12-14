@@ -54,7 +54,7 @@ const ANCIENNES_EXPLOITATION: Record<string, string> = {
 export const CIRCUITS: Circuit[] = [
   {
     id: "exploitation",
-    label: "Exploitation BAT GE / GC",
+    label: "Exploitation BAT GE / BAT VD / GC",
     etapes: [E.besoin, E.lancementAo, E.tco, E.validation, E.commande, E.classement, E.confirmation, E.livraison],
     anciennes: ANCIENNES_EXPLOITATION,
   },
@@ -92,7 +92,7 @@ export function circuitDe(o: Operation): Circuit | null {
   const type = (o.type ?? "").trim().toLowerCase();
   const e = ent(o);
   if (type.startsWith("exploitation")) {
-    if (e === "BAT GE" || e === "GC") return CIRCUITS[0];
+    if (e === "BAT GE" || e === "BAT VD" || e === "GC") return CIRCUITS[0];
     if (e === "EG") return CIRCUITS[1];
     return null;
   }
