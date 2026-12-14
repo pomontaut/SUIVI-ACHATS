@@ -321,7 +321,7 @@ model RevuePoint {
   id          String   @id @default(cuid())
   mois        String? // AAAA-MM
   entite      String? // ACHATS / BAT GE / GC
-  section     String? // synthese / contrats / marche / ia
+  section     String? // synthese / autres / contrats / marche / ia
   sujet       String?
   detail      String?
   statut      String?

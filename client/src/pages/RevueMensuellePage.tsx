@@ -227,6 +227,17 @@ export function RevueMensuellePage() {
             "+ Ajouter un fait marquant",
           )}
         </Card>
+        <Card title="Autres" subtitle="Autres points à signaler ne relevant pas des faits marquants">
+          {tablePoints(
+            "autres",
+            [
+              { key: "sujet", label: "Sujet", width: "280px" },
+              { key: "detail", label: "Détail", width: "430px" },
+              { key: "responsable", label: "Responsable", width: "130px", singleLine: true },
+            ],
+            "+ Ajouter un point",
+          )}
+        </Card>
       </section>
 
       {/* 2. Consultations et adjudications */}
