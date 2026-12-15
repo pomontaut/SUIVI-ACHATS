@@ -1,3 +1,4 @@
+import { parseNum } from "../lib/num";
 import { useEffect, useMemo, useState } from "react";
 import { ChantierPicker } from "../components/ChantierPicker";
 import { FournisseurPicker } from "../components/FournisseurPicker";
@@ -484,7 +485,7 @@ function TcoModal({ groupe, onUpdate, onFileChanged, onClose }: { groupe: AoGrou
   const [postesData, setPostesData] = useState<PostesComparatifHandle | null>(null);
   const [criteresData, setCriteresData] = useState<CriteresTechComparatifHandle | null>(null);
   const offres = groupe.rows
-    .map((r) => ({ row: r, montant: parseFloat(r.offreFournisseur ?? "") }))
+    .map((r) => ({ row: r, montant: parseNum(r.offreFournisseur ?? "") }))
     .sort((a, b) => {
       const am = Number.isNaN(a.montant) ? Infinity : a.montant;
       const bm = Number.isNaN(b.montant) ? Infinity : b.montant;

@@ -1,3 +1,4 @@
+import { parseNum } from "../lib/num";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { makeResource } from "../api";
 import { EditableTable, type ColumnDef } from "../components/EditableTable";
@@ -40,7 +41,7 @@ function norm(v: string | null | undefined): string {
 }
 
 function num(v: string | null | undefined): number {
-  const n = parseFloat(String(v ?? ""));
+  const n = parseNum(String(v ?? ""));
   return Number.isNaN(n) ? 0 : n;
 }
 
@@ -76,7 +77,7 @@ function isTransverseClos(t: Transverse): boolean {
 }
 
 function fmtChf(v: string | null | undefined): string {
-  const n = parseFloat(String(v ?? ""));
+  const n = parseNum(String(v ?? ""));
   return Number.isNaN(n) ? "—" : chf(n);
 }
 

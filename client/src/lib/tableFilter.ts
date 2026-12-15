@@ -1,3 +1,4 @@
+import { parseNum } from "./num";
 // Aide au tri/filtrage des tableaux, reprenant la logique de l'outil HTML
 // d'origine (dateVal/numVal/strVal/compareVals).
 
@@ -16,7 +17,7 @@ export function dateVal(s: string | null | undefined): number {
 }
 
 export function numVal(s: string | null | undefined): number {
-  const n = parseFloat(String(s ?? ""));
+  const n = parseNum(String(s ?? ""));
   return Number.isNaN(n) ? -Infinity : n;
 }
 

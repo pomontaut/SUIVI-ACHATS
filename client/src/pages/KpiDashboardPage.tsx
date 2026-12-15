@@ -1,3 +1,4 @@
+import { parseNum } from "../lib/num";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -270,7 +271,7 @@ function KpiDashboardContent({
                     <td className="py-1.5 pr-2">{o.fournisseur || "—"}</td>
                     <td className="py-1.5 pr-2">{o.prec || o.fourn || "—"}</td>
                     <td className="py-1.5 pr-2">{o.nom || "—"}</td>
-                    <td className="py-1.5 text-right">{o.montant && parseFloat(o.montant) ? `CHF ${chf(parseFloat(o.montant))}` : "—"}</td>
+                    <td className="py-1.5 text-right">{o.montant && parseNum(o.montant) ? `CHF ${chf(parseNum(o.montant))}` : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1130,7 +1131,7 @@ function FournisseurDrilldownSection({ operations, livraisons, nonConformites }:
                           <td className="py-1.5 pr-2">{n.nom || n.chant || "—"}</td>
                           <td className="py-1.5 pr-2">{n.catNC || "—"}</td>
                           <td className="py-1.5 pr-2"><Badge color={n.typeNC === "Mineur" ? "#854F0B" : "#A32D2D"}>{n.typeNC || "—"}</Badge></td>
-                          <td className="py-1.5 pr-2 text-right">{n.montantNC ? `CHF ${chf(parseFloat(n.montantNC))}` : "—"}</td>
+                          <td className="py-1.5 pr-2 text-right">{n.montantNC ? `CHF ${chf(parseNum(n.montantNC))}` : "—"}</td>
                           <td className="py-1.5">{n.statutNC || n.statut || "—"}</td>
                         </tr>
                       ))}
@@ -1204,7 +1205,7 @@ function LivraisonsEnCours({ operations, onUpdate }: { operations: Operation[]; 
                     onBlur={(e) => onUpdate(r.operation.id, { dateLivraisonReelle: e.target.value })}
                   />
                 </td>
-                <td className="py-1.5 text-right">{r.operation.montant && parseFloat(r.operation.montant) ? `CHF ${chf(parseFloat(r.operation.montant))}` : "—"}</td>
+                <td className="py-1.5 text-right">{r.operation.montant && parseNum(r.operation.montant) ? `CHF ${chf(parseNum(r.operation.montant))}` : "—"}</td>
               </tr>
             ))}
             {filtered.length === 0 && (

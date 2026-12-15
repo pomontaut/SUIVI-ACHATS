@@ -1,3 +1,4 @@
+import { parseNum } from "./num";
 import { dateVal } from "./tableFilter";
 import { isClos } from "./etape";
 import { joursRetard, livraisonCategorie, parseFrDate, workingDaysBetween } from "./dates";
@@ -5,11 +6,11 @@ import { isAutoPrioType, operationNeedsWarning, operationPrio, prioRank } from "
 import type { Fournisseur, Livraison, NonConformite, Operation, Options, Todo, Transverse } from "../types";
 
 function num(v: string | null | undefined): number {
-  const n = parseFloat(String(v ?? ""));
+  const n = parseNum(String(v ?? ""));
   return Number.isNaN(n) ? 0 : n;
 }
 function numOrNaN(v: string | null | undefined): number {
-  return parseFloat(String(v ?? ""));
+  return parseNum(String(v ?? ""));
 }
 
 export interface Bucket {

@@ -1,9 +1,10 @@
+import { parseNum } from "./num";
 import ExcelJS from "exceljs";
 import type { AoCritereTech, AoCritereTechValeur, AppelOffre } from "../types";
 import { CRITERE_SCORE } from "../components/AoCriteresTechComparatif";
 
 function num(v: string | null | undefined): number | null {
-  const n = parseFloat(String(v ?? ""));
+  const n = parseNum(String(v ?? ""));
   return Number.isNaN(n) ? null : n;
 }
 

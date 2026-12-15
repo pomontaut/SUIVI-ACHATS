@@ -1,3 +1,4 @@
+import { parseNum } from "../lib/num";
 import { useState } from "react";
 import { EditableTable, type ColumnDef, type QuickFilter } from "../components/EditableTable";
 import { PrioBadge } from "../components/PrioBadge";
@@ -30,8 +31,8 @@ const ETAPE_COLOR: Record<string, string> = {
  * automatiquement dès que le budget et le montant sont tous les deux
  * renseignés ; retourne null sinon (saisie manuelle conservée dans ce cas). */
 function autoGain(budget: string | null, montant: string | null): string | null {
-  const b = parseFloat(budget ?? "");
-  const m = parseFloat(montant ?? "");
+  const b = parseNum(budget ?? "");
+  const m = parseNum(montant ?? "");
   if (Number.isNaN(b) || Number.isNaN(m)) return null;
   return String(Math.round((m - b) * 100) / 100);
 }
@@ -41,10 +42,10 @@ function autoGain(budget: string | null, montant: string | null): string | null 
  * Priorité au gain calculé en direct depuis budget/montant (cohérent avec
  * la colonne Gain/perte et avec dashboard.ts), à défaut la valeur stockée. */
 function gainPct(o: Operation): number | null {
-  const budget = parseFloat(o.budget ?? "");
+  const budget = parseNum(o.budget ?? "");
   if (Number.isNaN(budget) || budget === 0) return null;
   const auto = autoGain(o.budget, o.montant);
-  const gain = parseFloat(auto ?? o.gain ?? "");
+  const gain = parseNum(auto ?? o.gain ?? "");
   if (Number.isNaN(gain)) return null;
   return Math.round(((-gain / budget) * 100) * 10) / 10;
 }

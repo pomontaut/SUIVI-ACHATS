@@ -1,10 +1,11 @@
+import { parseNum } from "../lib/num";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { AoPoste, AoPosteMontant, AppelOffre } from "../types";
 
 const chf = (v: number) => new Intl.NumberFormat("fr-CH", { maximumFractionDigits: 0 }).format(v);
 function num(v: string | null | undefined): number | null {
-  const n = parseFloat(String(v ?? ""));
+  const n = parseNum(String(v ?? ""));
   return Number.isNaN(n) ? null : n;
 }
 
