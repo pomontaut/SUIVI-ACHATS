@@ -21,6 +21,7 @@ import { normalizeCommentOpts } from "./lib/normalizeCommentOpts.js";
 import { uploadsDir } from "./lib/uploads.js";
 import { contratsRouter, seedContrats } from "./routes/contrats.js";
 import { evaluationsRouter } from "./routes/evaluations.js";
+import { depenseEntitesRouter } from "./routes/depenseEntites.js";
 import { demarrerNotificationsRelance } from "./lib/notificationsRelance.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,7 @@ app.use("/api/contrats", contratsRouter);
 app.use("/api/seances-lancement", crudRouter(prisma.seanceLancement));
 app.use("/api/seance-lots", crudRouter(prisma.seanceLot));
 app.use("/api/evaluations-fournisseurs", evaluationsRouter);
+app.use("/api/depense-entites", depenseEntitesRouter);
 app.use("/api/transverses", crudRouter(prisma.transverse));
 app.use("/api/todos", crudRouter(prisma.todo));
 app.use("/api/non-conformites", crudRouter(prisma.nonConformite));

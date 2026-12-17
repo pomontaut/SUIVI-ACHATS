@@ -20,6 +20,8 @@ export interface NoteFournisseur {
   note: number;
 }
 
+export const ANNEE_EN_COURS = 2026;
+
 const MOTS_IGNORES = new Set(["AFAIRE", "ENCONSULTATION", "BATOUHRS"]);
 
 export function normNom(s: string): string {
@@ -80,10 +82,16 @@ export function useEvaluationsFournisseurs() {
 }
 
 export function EvaluationsFournisseurs({ data }: { data: ReturnType<typeof useEvaluationsFournisseurs> }) {
-  const annees = useMemo(() => [...new Set(data.records.map((r) => r.annee))].sort((a, b) => b - a), [data.records]);
+  // L'année en cours (2026) est toujours proposée, même sans évaluation reçue pour l'instant.
+  const annees = useMemo(
+    () => [...new Set([...data.records.map((r) => r.annee), ANNEE_EN_COURS])].sort((a, b) => b - a),
+    [data.records],
+  );
   const [annee, setAnnee] = useState<number | null>(null);
   const [recherche, setRecherche] = useState("");
-  const anneeChoisie = annee ?? annees[0] ?? null;
+  // Par défaut : 2026 s'il y a des évaluations, sinon la dernière année avec des évaluations.
+  const anneeChoisie =
+    annee ?? (data.records.some((r) => r.annee === ANNEE_EN_COURS) ? ANNEE_EN_COURS : Math.max(...data.records.map((r) => r.annee), ANNEE_EN_COURS));
 
   const lignes = useMemo(() => {
     if (anneeChoisie == null) return [];
@@ -183,7 +191,9 @@ export function EvaluationsFournisseurs({ data }: { data: ReturnType<typeof useE
             })}
             {filtrees.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-4 text-center text-slate-400">Aucune évaluation</td>
+                <td colSpan={7} className="py-4 text-center text-slate-400">
+                  {anneeChoisie === ANNEE_EN_COURS ? "Aucune évaluation 2026 reçue pour l'instant" : "Aucune évaluation"}
+                </td>
               </tr>
             )}
           </tbody>

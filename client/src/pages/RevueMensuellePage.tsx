@@ -1,3 +1,4 @@
+import { DepenseEntiteSynthese } from "../components/DepenseEntiteSynthese";
 import { parseNum } from "../lib/num";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { makeResource } from "../api";
@@ -525,6 +526,8 @@ function ContratsEtEvaluationsBatGe() {
         noteDe={evaluations.chargement ? undefined : evaluations.noteDe}
       />
       <EvaluationsFournisseurs data={evaluations} />
+      <DepenseEntiteSynthese entite="BAT GE" titre="BAT GE" />
+      <DepenseEntiteSynthese entite="BAT GE TRANSFO RENO" titre="BAT GE TRANSFO RENO" />
     </>
   );
 }
